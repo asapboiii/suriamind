@@ -33,7 +33,7 @@ cp .env.example .env               # Windows: copy .env.example .env
 `pip install -e .` ("editable install") is what lets every script do
 `from suriamind.models import forecasting` without any `sys.path` tricks.
 
-**It worked if:** `python -c "import suriamind; print(suriamind.__version__)"` prints `3.6.0`.
+**It worked if:** `python -c "import suriamind; print(suriamind.__version__)"` prints `3.6.1`.
 
 ## Step 2 — Understand the layout (5 minutes)
 
