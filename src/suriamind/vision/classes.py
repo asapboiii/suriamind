@@ -9,11 +9,14 @@ RECOMMENDATIONS = {
     "physical_damage": "Physical damage detected. Contact a certified technician for inspection.",
     "shading": "Shading detected. Check for nearby objects or vegetation blocking the panel.",
     "unknown": "Could not classify the image. Please retake the photo in daylight.",
+    "not_panel": ("This doesn't look like a solar panel, so SuriaMind didn't check it. "
+                  "Take a photo of the panel itself in daylight, with the panel filling most of the photo."),
 }
 
 SEVERITY = {
     "clean": "normal", "dust": "warning", "bird_droppings": "warning",
     "physical_damage": "critical", "shading": "warning", "unknown": "warning",
+    "not_panel": "normal",
 }
 
 

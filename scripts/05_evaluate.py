@@ -26,6 +26,11 @@ def main() -> None:
         report["vision"] = evaluate_folder(val)
         if report["vision"]["method"] != "yolov8":
             print("⚠  Vision metrics are from the HEURISTIC fallback, not YOLOv8 — train first.")
+        v = report["vision"]
+        print(f"Panel check: refused {v['panel_check_refused']} of {v['images']} real panel test photos"
+              " as 'not a solar panel' (0 is ideal; see PANEL_CHECK in .env).")
+        for name in v["panel_check_refused_files"]:
+            print("   refused:", name)
     else:
         print("(no validation images — run scripts/02_preprocess.py images)")
 

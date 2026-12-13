@@ -176,6 +176,10 @@ confidence and what to do.
 If a fault is found and Telegram is connected, the marked photo and result are also sent to
 your phone.
 
+**Not a solar panel?** If the photo shows something else (a person, a pet, a rubbish pile),
+SuriaMind shows **Not a solar panel** instead of a result. Nothing is saved, logged or sent
+to Telegram. Take a new photo with the panel filling most of the picture, in daylight.
+
 ### Settings
 
 ![Settings page](images/11-settings.png)

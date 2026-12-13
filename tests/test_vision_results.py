@@ -24,7 +24,7 @@ def test_prediction_lists_every_class_best_first(isolated_env, monkeypatch, tmp_
     names = {0: "bird_droppings", 1: "clean", 2: "dust"}
     monkeypatch.setattr(vp.store, "exists", lambda f: True)
     monkeypatch.setattr(vp, "_load_yolo", lambda path: fake_model([0.995, 0.003, 0.002], names))
-    r = vp.predict(img)
+    r = vp.predict(img, check=False)                    # a blank test image: skip the panel check
     assert r["method"] == "yolov8" and r["fault_type"] == "bird_droppings" and r["confidence"] == 99.5
     assert r["probabilities"] == [{"class": "bird_droppings", "pct": 99.5},
                                   {"class": "clean", "pct": 0.3}, {"class": "dust", "pct": 0.2}]

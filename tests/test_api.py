@@ -12,9 +12,18 @@ def client(signed_in_client):
     return signed_in_client
 
 
-def _png_bytes():
+def _png_bytes(panel: bool = True):
+    """A dark-blue solar panel with its cell grid, or (panel=False) a plain blue square."""
+    img = Image.new("RGB", (400, 300), (30, 60, 120))
+    if panel:
+        from PIL import ImageDraw
+        d = ImageDraw.Draw(img)
+        for x in range(0, 400, 40):
+            d.line([(x, 0), (x + 6, 300)], fill=(200, 205, 205), width=2)
+        for y in range(0, 300, 30):
+            d.line([(0, y), (400, y + 3)], fill=(170, 172, 170), width=1)
     buf = io.BytesIO()
-    Image.new("RGB", (64, 64), (30, 60, 120)).save(buf, "PNG")
+    img.save(buf, "PNG")
     return buf.getvalue()
 
 
@@ -55,6 +64,14 @@ def test_vision_upload_success(client, isolated_env):
     saved = list((isolated_env / "artifacts" / "uploads").iterdir())
     assert len(saved) == 1 and "evil" not in saved[0].name    # client filename never used
     assert client.get("/state").json()["cv_results"][0]["panel_id"] == "Panel-A"
+
+
+def test_vision_refuses_a_photo_that_is_not_a_panel(client, isolated_env):
+    r = client.post("/vision/analyse", data={"panel_id": "Panel-A"},
+                    files={"file": ("x.png", _png_bytes(panel=False), "image/png")})
+    assert r.status_code == 422 and "doesn't look like a solar panel" in r.json()["detail"]
+    assert not list((isolated_env / "artifacts" / "uploads").iterdir())   # nothing kept
+    assert client.get("/state").json()["cv_results"] == []                  # nothing logged
 
 
 def test_vision_rejects_non_images(client):

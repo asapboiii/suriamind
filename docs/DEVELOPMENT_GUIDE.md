@@ -33,7 +33,7 @@ cp .env.example .env               # Windows: copy .env.example .env
 `pip install -e .` ("editable install") is what lets every script do
 `from suriamind.models import forecasting` without any `sys.path` tricks.
 
-**It worked if:** `python -c "import suriamind; print(suriamind.__version__)"` prints `3.5.1`.
+**It worked if:** `python -c "import suriamind; print(suriamind.__version__)"` prints `3.6.0`.
 
 ## Step 2 — Understand the layout (5 minutes)
 
@@ -199,6 +199,27 @@ same marked photo. To get exact boxes for *every* fault type you would need a YO
 **detection** model trained on photos with hand-drawn boxes (for example with Roboflow or
 Label Studio). That is listed as future work.
 
+**Refusing photos that aren't solar panels (`vision/panel_check.py`).** The model only knows
+panel classes, so a photo of anything else still gets one of them (a rubbish pile came out as
+"bird droppings 57%"). Before showing a result, SuriaMind checks:
+
+| Check | How |
+|---|---|
+| Looks like a panel | OpenCV: at least 15 long straight lines, mostly in two directions (cell grid and frames), and not a very colourful scene without a clear grid (colourfulness, Hasler & Süsstrunk 2003) |
+| Model is sure | YOLOv8 confidence of at least `PANEL_MIN_CONFIDENCE` (default 50%) |
+
+A photo is refused if either check fails. The model's confidence alone isn't enough:
+classifiers are often very sure about photos unlike their training data (a small test model
+gave 100% "bird droppings" to a photo of a horse). Refused photos get a 422 *"This doesn't look like a solar panel"* and are not saved,
+logged or sent to Telegram. `PANEL_CHECK=false` in `.env` turns the check off.
+
+**The stronger fix:** add a `not_panel` class. Put 100–300 everyday photos (people, roofs,
+cars, rubbish, plants, rooms) in `data/raw/panel_images/not_panel/`, run Step 5 and Step 7
+again, and the model learns to say "not a panel" itself. SuriaMind obeys that class directly.
+
+Step 8 prints how many of your **real** panel test photos the check would refuse. It should
+be 0 or close to it; if not, lower `PANEL_MIN_CONFIDENCE` or tell your supervisor why.
+
 ## Step 8 — Evaluate (Phase: Testing & Evaluation)
 
 ```bash
@@ -313,7 +334,7 @@ LLM agent. Photo upload → `/vision/analyse` → fault diagnosis (+ Telegram ph
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -q          # 151 tests, offline, no keys needed
+pytest -q          # 156 tests, offline, no keys needed
 ruff check .
 ```
 
@@ -433,7 +454,7 @@ Built and tested in a sandbox with **no internet and no GPU**:
   automatic alerts against a stand-in Telegram server, browser sign-up, recovery code,
   settings, light and dark themes on desktop and phone, marking bird droppings on a real
   photo (and the model-focus boxes with a small YOLOv8 classifier trained here on generated
-  images), all 151 tests, lint.
+  images), all 156 tests, lint.
 - ⚠ **Not run here — you must try these on your machine:** downloading from NASA POWER
   and data.gov.my; reading the *real* Kaggle CSVs (column names follow the dataset's
   documented format, but confirm); **training YOLOv8 on your real photo set** (the code

@@ -94,6 +94,8 @@ class Settings:
     session_secret: str
     cookie_secure: bool
     auto_alerts: bool
+    panel_check: bool = True
+    panel_min_confidence: float = 50.0
 
     @property
     def llm_enabled(self) -> bool:
@@ -133,4 +135,6 @@ def get_settings() -> Settings:
         session_secret=e("SESSION_SECRET", ""),
         cookie_secure=e("COOKIE_SECURE", "false").strip().lower() in {"1", "true", "yes"},
         auto_alerts=e("AUTO_ALERTS", "true").strip().lower() in {"1", "true", "yes"},
+        panel_check=e("PANEL_CHECK", "true").strip().lower() in {"1", "true", "yes"},
+        panel_min_confidence=float(e("PANEL_MIN_CONFIDENCE", 50)),
     )

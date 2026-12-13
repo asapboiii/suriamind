@@ -14,7 +14,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from suriamind.config import get_settings
 from suriamind.models import store
+from suriamind.vision import panel_check
 from suriamind.vision.classes import describe
 from suriamind.vision.locate import locate
 
@@ -51,18 +53,21 @@ def heuristic_predict(image_path: str | Path) -> dict:
             "recommendation": rec, "method": "heuristic"}
 
 
-def predict(image_path: str | Path, mark: bool = True) -> dict:
+def predict(image_path: str | Path, mark: bool = True, check: bool = True) -> dict:
     """Return fault_type, confidence (%), severity, recommendation, method, and where to mark it.
 
     `regions` are boxes (x, y, w, h as fractions of the photo) and `region_method` says how
     they were found: "spots" (each bird dropping), "attention" (where the model looked) or
     "none". See vision/locate.py. `mark=False` skips this (used when scoring the test set).
+
+    `is_panel` is False when the photo doesn't look like a solar panel (vision/panel_check.py);
+    then `fault_type` is "not_panel" and nothing is marked. `check=False` skips that check.
     """
     image_path = str(image_path)
     if not Path(image_path).exists():
         raise FileNotFoundError(image_path)
     if not store.exists(VISION_MODEL_FILE):
-        return _with_regions(heuristic_predict(image_path), image_path, None, mark)
+        return _with_regions(heuristic_predict(image_path), image_path, None, mark, check)
     try:
         model = _load_yolo(str(store.model_path(VISION_MODEL_FILE)))
         res = model(image_path, verbose=False)[0]
@@ -78,14 +83,23 @@ def predict(image_path: str | Path, mark: bool = True) -> dict:
                "probabilities": probabilities}
     except Exception as exc:
         log.warning("YOLOv8 unavailable (%s) — falling back to heuristic", exc)
-        return _with_regions(heuristic_predict(image_path), image_path, None, mark)
+        return _with_regions(heuristic_predict(image_path), image_path, None, mark, check)
 
     def score(images):            # the model's probability for its answer, for each image
         return [float(r.probs.data.tolist()[idx]) for r in model(images, verbose=False)]
 
-    return _with_regions(out, image_path, score, mark)
+    return _with_regions(out, image_path, score, mark, check)
 
 
-def _with_regions(result: dict, image_path: str, score, mark: bool = True) -> dict:
+def _with_regions(result: dict, image_path: str, score, mark: bool = True, check: bool = True) -> dict:
+    settings = get_settings()
+    if check and settings.panel_check:
+        verdict = panel_check.check(image_path, result["fault_type"], result.get("confidence"),
+                                    result["method"], settings.panel_min_confidence)
+        if not verdict["is_panel"]:
+            severity, rec = describe(panel_check.NOT_PANEL)
+            return {**result, "fault_type": panel_check.NOT_PANEL, "model_answer": result["fault_type"],
+                    "severity": severity, "recommendation": rec, "is_panel": False,
+                    "not_panel_reason": verdict["reason"], "regions": [], "region_method": "none"}
     found = locate(image_path, result["fault_type"], score) if mark else {"method": "none", "regions": []}
-    return {**result, "regions": found["regions"], "region_method": found["method"]}
+    return {**result, "is_panel": True, "regions": found["regions"], "region_method": found["method"]}

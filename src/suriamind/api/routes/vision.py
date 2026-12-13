@@ -38,7 +38,12 @@ async def analyse(background: BackgroundTasks, panel_id: str = Form(...), file: 
     try:
         result = predict(saved)
     except Exception as exc:
+        saved.unlink(missing_ok=True)
         raise HTTPException(500, f"Image analysis failed: {exc}") from exc
+
+    if not result.get("is_panel", True):      # not a solar panel: keep nothing, log nothing, alert no one
+        saved.unlink(missing_ok=True)
+        raise HTTPException(422, result["recommendation"])
 
     result.update(panel_id=panel_id, timestamp=datetime.now().strftime("%I:%M %p"))
     dashboard.data["cv_results"].insert(0, result)
