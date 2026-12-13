@@ -172,9 +172,6 @@ confidence and what to do.
 - **Score for every class** shows how sure the model is about each fault type.
 - **Checked by** tells you whether the YOLOv8 model did the check, or a quick brightness check
   because the vision model isn't trained yet.
-- **Testing and evaluation** (below the result) shows how well the model did on test photos it
-  never trained on: accuracy, precision and recall per fault, and a confusion matrix. Run
-  `python scripts/05_evaluate.py` once after training to fill it in.
 
 If a fault is found and Telegram is connected, the marked photo and result are also sent to
 your phone.

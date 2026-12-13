@@ -72,6 +72,6 @@ Rule of thumb: **`src/` holds logic, `scripts/` are thin entry points that call 
 
 ```bash
 pip install -r requirements-dev.txt
-pytest          # 155 tests, offline
+pytest          # 151 tests, offline
 ruff check .    # style
 ```

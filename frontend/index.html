@@ -189,25 +189,6 @@ select:focus,.text:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3p
 .scores li.top{font-weight:700}
 .scores li.top .bar b{background:var(--brand)}
 .scores .pct{text-align:right;font-variant-numeric:tabular-nums}
-.eval{margin-top:32px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}
-.stats>div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:16px 20px}
-.stats .v{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin-top:4px}
-.evalgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
-.evalgrid>*{min-width:0}
-.tbl-wrap{overflow-x:auto}
-.tbl{width:100%;border-collapse:collapse;font-size:14px}
-.tbl th,.tbl td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft)}
-.tbl th{color:var(--muted);font-weight:600;font-size:13px}
-.tbl td.num,.tbl th.num{text-align:right;font-variant-numeric:tabular-nums}
-.cm-wrap{overflow-x:auto}
-.cm{border-collapse:separate;border-spacing:3px;font-size:13px;margin:0 auto}
-.cm th{color:var(--muted);font-weight:600;padding:4px 6px;text-align:center}
-.cm th.row{text-align:right;white-space:nowrap}
-.cm td{min-width:52px;height:44px;text-align:center;border-radius:6px;font-weight:600;font-variant-numeric:tabular-nums}
-.cm td.diag{outline:2px solid var(--brand);outline-offset:-2px}
-.cm-axis{color:var(--muted);font-size:12px;text-align:center;margin:6px 0 0}
-.warnbox{background:var(--sun-soft);color:var(--sun-ink);border-radius:var(--r-sm);padding:12px 14px;margin-bottom:16px;font-size:14px}
 
 /* ---------- telegram alerts ---------- */
 .alerts{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start}
@@ -296,7 +277,6 @@ select:focus,.text:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3p
 }
 @media (max-width:520px){
   .ledger,.weather{gap:10px}
-  .stats{grid-template-columns:1fr 1fr}
   .scores li{grid-template-columns:110px minmax(0,1fr) 52px}
   .ledger>div,.weather>div{padding:14px 14px}
   .ledger .v{font-size:24px}
@@ -431,11 +411,6 @@ select:focus,.text:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3p
             <div class="section-head"><h2>Result</h2></div>
             <div class="panel result" id="scanResult" aria-live="polite"><p class="empty">Choose a photo and press Check this panel. If a fault is found, the result is also sent to your Telegram.</p></div>
           </div>
-        </div>
-
-        <div class="eval">
-          <div class="section-head"><h2>Testing and evaluation</h2><span class="sub" id="evalWhen"></span></div>
-          <div id="evalBody"><p class="empty">Loading…</p></div>
         </div>
       </section>
 
@@ -637,7 +612,6 @@ function selectTab(tab, focus) {
   if (name === "forecast") loadForecast72();
   if (name === "alerts") { loadAlerts(); loadPreview(); }
   if (name === "settings") loadMe();
-  if (name === "scan") loadEvaluation();
   history.replaceState(null, "", "#" + name);
   scrollTo(0, 0);
 }
@@ -918,53 +892,6 @@ async function annotate(file, r) {
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }, "image/png"));
   return el("figure", { class: "annot" }, c, el("figcaption", {}, el("span", {}, text), dl));
-}
-
-/* ---------- testing and evaluation (from scripts/05_evaluate.py) ---------- */
-const pct = (x) => (typeof x === "number" ? (x * 100).toFixed(1) + "%" : "–");
-async function loadEvaluation() {
-  const body = $("evalBody");
-  try {
-    const d = await api("/vision/evaluation");
-    body.replaceChildren(); $("evalWhen").textContent = "";
-    if (!d.available) {
-      body.append(el("div", { class: "panel" }, el("p", { class: "empty", style: "margin:0" },
-        "No test results yet. Run python scripts/05_evaluate.py, then come back to this page.")));
-      return;
-    }
-    $("evalWhen").textContent = "Tested " + whenSent(d.evaluated_at).replace(/^(Today|Yesterday)/, (m) => m.toLowerCase());
-    if (!String(d.method).includes("yolov8")) body.append(el("div", { class: "warnbox" },
-      "These results come from the quick brightness check, not YOLOv8. Train the model, then run python scripts/05_evaluate.py again."));
-    const correct = d.confusion_matrix.reduce((s, row, i) => s + row[i], 0);
-    body.append(el("div", { class: "stats" },
-      el("div", {}, el("div", { class: "sub" }, "Accuracy"), el("div", { class: "v" }, pct(d.accuracy))),
-      el("div", {}, el("div", { class: "sub" }, "Correct"), el("div", { class: "v" }, `${correct} of ${d.images}`)),
-      el("div", {}, el("div", { class: "sub" }, "Test photos"), el("div", { class: "v" }, String(d.images)),
-        el("div", { class: "sub" }, "Validation images not used in training"))));
-    const table = el("table", { class: "tbl" },
-      el("thead", {}, el("tr", {}, el("th", {}, "Class"), el("th", { class: "num" }, "Photos"),
-        el("th", { class: "num" }, "Precision"), el("th", { class: "num" }, "Recall"))),
-      el("tbody", {}, ...d.per_class.map((r) => el("tr", {}, el("td", {}, title(r.class)), el("td", { class: "num" }, String(r.images)),
-        el("td", { class: "num" }, pct(r.precision)), el("td", { class: "num" }, pct(r.recall))))));
-    const cm = el("table", { class: "cm", "aria-label": "Confusion matrix: rows are the real class, columns the model's answer" });
-    cm.append(el("tr", {}, el("th", {}, ""), ...d.labels.map((l) => el("th", { scope: "col" }, title(l)))));
-    d.confusion_matrix.forEach((row, i) => {
-      const total = row.reduce((a, b) => a + b, 0) || 1;
-      cm.append(el("tr", {}, el("th", { class: "row", scope: "row" }, title(d.labels[i])), ...row.map((n, j) => {
-        const share = Math.round((n / total) * 100);
-        const cell = el("td", { class: i === j ? "diag" : "",
-          style: `background:color-mix(in srgb, var(--brand) ${Math.round(share * 0.9)}%, var(--surface-2));color:${share > 55 ? "var(--on-brand)" : "var(--ink)"}` }, String(n));
-        cell.title = `Really ${title(d.labels[i])}, model said ${title(d.labels[j])}: ${n}`;
-        return cell;
-      })));
-    });
-    body.append(el("div", { class: "evalgrid" },
-      el("div", { class: "panel" }, el("h3", { style: "margin:0 0 8px;font-size:15px" }, "Each class"), el("div", { class: "tbl-wrap" }, table),
-        el("p", { class: "sub", style: "margin:10px 0 0" }, "Precision: when the model names this class, how often it is right. Recall: of the photos that really are this class, how many it found.")),
-      el("div", { class: "panel" }, el("h3", { style: "margin:0 0 8px;font-size:15px" }, "Confusion matrix"),
-        el("div", { class: "cm-wrap" }, cm),
-        el("p", { class: "cm-axis" }, "Rows: the real class. Columns: the model's answer. The outlined diagonal is correct."))));
-  } catch (e) { offline(e); body.replaceChildren(el("p", { class: "empty" }, e.message)); }
 }
 
 /* ---------- telegram alerts ---------- */

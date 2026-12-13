@@ -33,7 +33,7 @@ cp .env.example .env               # Windows: copy .env.example .env
 `pip install -e .` ("editable install") is what lets every script do
 `from suriamind.models import forecasting` without any `sys.path` tricks.
 
-**It worked if:** `python -c "import suriamind; print(suriamind.__version__)"` prints `3.5.0`.
+**It worked if:** `python -c "import suriamind; print(suriamind.__version__)"` prints `3.5.1`.
 
 ## Step 2 — Understand the layout (5 minutes)
 
@@ -205,7 +205,9 @@ Label Studio). That is listed as future work.
 python scripts/05_evaluate.py
 ```
 
-Writes `artifacts/results/metrics.json` and prints:
+Writes `artifacts/results/metrics.json` and prints the results below. They are for your
+report (Chapter 4); the dashboard doesn't show them.
+
 
 | Component | Metrics |
 |---|---|
@@ -311,7 +313,7 @@ LLM agent. Photo upload → `/vision/analyse` → fault diagnosis (+ Telegram ph
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -q          # 155 tests, offline, no keys needed
+pytest -q          # 151 tests, offline, no keys needed
 ruff check .
 ```
 
@@ -431,7 +433,7 @@ Built and tested in a sandbox with **no internet and no GPU**:
   automatic alerts against a stand-in Telegram server, browser sign-up, recovery code,
   settings, light and dark themes on desktop and phone, marking bird droppings on a real
   photo (and the model-focus boxes with a small YOLOv8 classifier trained here on generated
-  images), all 155 tests, lint.
+  images), all 151 tests, lint.
 - ⚠ **Not run here — you must try these on your machine:** downloading from NASA POWER
   and data.gov.my; reading the *real* Kaggle CSVs (column names follow the dataset's
   documented format, but confirm); **training YOLOv8 on your real photo set** (the code

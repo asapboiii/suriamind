@@ -1,5 +1,4 @@
 """Panel photo upload → YOLOv8 fault diagnosis → optional Telegram photo alert."""
-import json
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -20,33 +19,6 @@ MAX_BYTES = 10 * 1024 * 1024
 
 def _send_fault_photo(image_path: str, panel_id: str, result: dict) -> None:
     autopilot.record_photo_alert(notify_cv_fault(image_path, panel_id, result))
-
-
-@router.get("/evaluation")
-def evaluation():
-    """The vision model's test results from scripts/05_evaluate.py (validation images it never trained on)."""
-    path = get_paths().results / "metrics.json"
-    vision = None
-    if path.exists():
-        try:
-            vision = json.loads(path.read_text()).get("vision")
-        except ValueError:
-            vision = None
-    if not vision or not vision.get("confusion_matrix"):
-        return {"available": False}
-    labels, cm = vision["labels"], vision["confusion_matrix"]
-    per_class = []
-    for i, label in enumerate(labels):
-        actual = sum(cm[i])                           # images that really are this class
-        predicted = sum(row[i] for row in cm)          # images the model called this class
-        correct = cm[i][i]
-        per_class.append({"class": label, "images": actual,
-                          "precision": round(correct / predicted, 3) if predicted else None,
-                          "recall": round(correct / actual, 3) if actual else None})
-    return {"available": True, "method": vision.get("method"), "accuracy": vision["accuracy"],
-            "images": vision.get("images", sum(map(sum, cm))), "labels": labels,
-            "confusion_matrix": cm, "per_class": per_class,
-            "evaluated_at": datetime.fromtimestamp(path.stat().st_mtime).isoformat(timespec="minutes")}
 
 
 @router.post("/analyse")
