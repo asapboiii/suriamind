@@ -1,0 +1,21 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# data and trained artefacts can be re-created, so they are not committed
+data/raw/*
+data/processed/*
+data/live/*
+artifacts/models/*
+artifacts/uploads/*
+artifacts/memory.db
+# the dashboard account (password hashes) and the cookie-signing key: never commit these
+artifacts/users.db
+artifacts/.session_secret
+# what the automatic alerts already sent (machine-specific)
+artifacts/autopilot.json
+!**/.gitkeep
+*.egg-info/
+.ruff_cache/
+.vscode/

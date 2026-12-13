@@ -1,0 +1,1147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SuriaMind — Home Solar</title>
+<script>
+/* Theme before first paint: "light", "dark" or "system" (default), shared with the sign-in page */
+(function () {
+  var pref = "system";
+  try { pref = localStorage.getItem("suriamind-theme") || "system"; } catch (e) {}
+  var dark = pref === "dark" || (pref === "system" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+})();
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M3 22a12 12 0 0 1 24 0' fill='none' stroke='%231F7A4D' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='21' cy='12.6' r='4.6' fill='%23E2A23A'/%3E%3C/svg%3E">
+<style>
+/* Plus Jakarta Sans (SIL Open Font License), bundled so the dashboard works offline */
+@font-face{font-family:"Plus Jakarta Sans";font-weight:400;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:500;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:600;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:700;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-700-normal.woff2) format("woff2")}
+:root{
+  --bg:#F2F6F1; --surface:#FCFDFB; --surface-2:#EAF1E9; --ink:#13261B; --muted:#55665B;
+  --line:#D3DED3; --line-soft:#E3EBE2;
+  --brand:#1F7A4D; --brand-hover:#186A42; --on-brand:#FFFFFF; --brand-soft:#DDEFE3; --brand-ink:#17603C;
+  --sun:#E2A23A; --sun-soft:#FBEFD6; --sun-ink:#7A5300;
+  --danger:#B42318; --danger-soft:#FBE7E5; --danger-solid:#B42318;
+  --hero:#17402C; --hero-ink:#F1F7F2; --hero-muted:#B5CFBE; --hero-line:#3C6B52; --hero-sun:#F2B84B;
+  --tg-bg:#CFE0D4; --tg-frame:#13261B; --tg-top:rgba(255,255,255,.92); --tg-bubble:#FFFFFF; --tg-text:#111811;
+  --focus:#E2A23A;
+  --font:"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r-sm:10px; --r-md:14px; --r-lg:22px;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0D1611; --surface:#142019; --surface-2:#1A2A21; --ink:#E5EFE8; --muted:#9FB4A6;
+  --line:#2A3D31; --line-soft:#1F3027;
+  --brand:#4CC38A; --brand-hover:#63CF9A; --on-brand:#0B1A12; --brand-soft:#173A28; --brand-ink:#7FD9AA;
+  --sun:#F2B84B; --sun-soft:#3A2E14; --sun-ink:#F4CF85;
+  --danger:#F49A90; --danger-soft:#3B1A17; --danger-solid:#B42318;
+  --hero:#11301F; --hero-ink:#E8F3EC; --hero-muted:#9EC0AB; --hero-line:#2F5A43; --hero-sun:#F2B84B;
+  --tg-bg:#0F1D16; --tg-frame:#2B3D32; --tg-top:#1A2A21; --tg-bubble:#1E2C24; --tg-text:#E5EFE8;
+  --focus:#F2B84B;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--font);font-feature-settings:"tnum" 1}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+svg.i{width:20px;height:20px;flex:none}
+
+/* ---------- layout: side menu + main ---------- */
+.app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh;background:linear-gradient(to right,var(--surface) 251px,var(--line) 251px 252px,transparent 252px)}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:22px;padding:24px 16px;background:var(--surface);border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);padding:0 8px}
+.brand b{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.home{padding:0 8px;font-size:13px;color:var(--muted);line-height:1.45}
+.home b{display:block;color:var(--ink);font-size:14px;font-weight:600}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav [role=tab]{display:flex;align-items:center;gap:12px;border:0;background:none;text-align:left;padding:10px 12px;border-radius:var(--r-sm);font-weight:600;font-size:14px;color:var(--muted);cursor:pointer}
+.nav [role=tab]:hover{background:var(--surface-2);color:var(--ink)}
+.nav [role=tab][aria-selected=true]{background:var(--brand-soft);color:var(--brand-ink)}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding:0 4px}
+.who{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line-soft);padding:12px 4px 0;font-size:13px;color:var(--muted)}
+.who b{color:var(--ink);font-weight:600;display:block}
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:16px;padding:24px 40px 8px}
+.mbrand{display:none}
+.ttl{margin-right:auto;min-width:0}
+.ttl h1{font-size:26px;line-height:1.2;letter-spacing:-.02em;margin:0}
+.ttl p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.content{padding:20px 40px 56px;max-width:1240px;width:100%}
+
+/* ---------- controls ---------- */
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px;color:var(--muted);cursor:pointer;text-align:left}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.chip.on .dot{background:var(--brand)} .chip.on{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-sm);padding:9px 16px;font-weight:600;font-size:14px;cursor:pointer;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.btn.primary:hover{background:var(--brand-hover);border-color:var(--brand-hover)}
+.btn[disabled]{opacity:.6;cursor:not-allowed}
+.btn.busy{cursor:progress}
+.tbtn{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-sm);padding:8px 12px;font-weight:600;font-size:13px;color:var(--ink);cursor:pointer}
+.tbtn:hover{border-color:var(--muted)}
+.tbtn svg{width:18px;height:18px}
+.icon-btn{display:none;width:40px;height:40px;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-sm);color:var(--ink);cursor:pointer}
+.icon-btn svg{width:18px;height:18px}
+.link{background:none;border:0;padding:0;color:var(--brand-ink);font-weight:600;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.spinner{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;display:none}
+.busy .spinner{display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.notice{display:none;align-items:center;gap:14px;flex-wrap:wrap;background:var(--danger-soft);color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 35%,transparent);border-radius:var(--r-md);padding:14px 16px;margin-bottom:20px}
+.notice.show{display:flex}
+.notice code{background:var(--surface);border-radius:6px;padding:2px 6px;color:var(--ink)}
+h2{font-size:18px;font-weight:700;margin:0;letter-spacing:-.005em}
+.sub{color:var(--muted);font-size:13px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 14px}
+
+/* ---------- today ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;background:var(--hero);color:var(--hero-ink);border-radius:var(--r-lg);padding:32px}
+.hero .label{color:var(--hero-muted);font-size:14px}
+.now{font-size:64px;line-height:1;font-weight:700;letter-spacing:-.03em;margin:8px 0 4px}
+.now small{font-size:24px;font-weight:600;color:var(--hero-muted);margin-left:6px;letter-spacing:0}
+.decision{margin-top:24px;padding-top:20px;border-top:1px solid color-mix(in srgb,var(--hero-ink) 16%,transparent);max-width:46ch}
+.decision .verb{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700}
+.decision .verb i{width:12px;height:12px;border-radius:3px;background:var(--hero-sun);flex:none}
+.decision p{margin:6px 0 0;color:color-mix(in srgb,var(--hero-ink) 86%,transparent)}
+.decision .meta{margin-top:10px;color:var(--hero-muted);font-size:13px}
+.arc-box svg{width:100%;height:auto;display:block}
+.arc-caption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;color:var(--hero-muted);font-size:13px;margin-top:6px}
+.arc-caption span{white-space:nowrap}
+
+.ledger{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:20px 0 32px}
+.ledger>div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:18px 20px}
+.ledger .k{color:var(--muted);font-size:13px}
+.ledger .v{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin-top:4px}
+.ledger .v small{font-size:15px;color:var(--muted);font-weight:600;margin-left:3px}
+.ledger .n{color:var(--muted);font-size:13px;margin-top:2px}
+.meter{height:6px;border-radius:3px;background:var(--line-soft);margin-top:10px;overflow:hidden}
+.meter b{display:block;height:100%;background:var(--brand);border-radius:3px;transition:width .6s ease}
+.v.save{color:var(--brand-ink)}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:20px}
+.chart svg{width:100%;display:block}
+.chart .axis{fill:var(--muted);font-size:11px}
+.chart .grid{stroke:var(--line-soft)}
+.chart .bar{fill:var(--brand)}
+.chart .bar.now{fill:var(--sun)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;border-top:1px solid var(--line-soft)}
+.prow:first-of-type{border-top:0}
+.prow .name{font-weight:600}
+.prow .where{color:var(--muted);font-size:13px}
+.track{grid-column:1/-1;height:8px;background:var(--line-soft);border-radius:4px;position:relative;overflow:hidden}
+.track b{position:absolute;inset:0 auto 0 0;background:var(--brand);border-radius:4px}
+.track.warn b{background:var(--sun)} .track.crit b{background:var(--danger)}
+.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;align-self:center;white-space:nowrap}
+.pill.normal{background:var(--brand-soft);color:var(--brand-ink)}
+.pill.warning{background:var(--sun-soft);color:var(--sun-ink)}
+.pill.critical{background:var(--danger-soft);color:var(--danger)}
+.pill.off{background:var(--surface-2);color:var(--muted)}
+
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line-soft);font-size:14px}
+.feed li:first-child{border-top:0}
+.feed li.empty{display:block}
+.feed time{color:var(--muted);font-size:13px}
+.feed .t-decision{color:var(--brand-ink)} .feed .t-anomaly{color:var(--sun-ink)}
+.empty{color:var(--muted);font-size:14px;padding:8px 0}
+
+/* ---------- forecast ---------- */
+.weather{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:4px}
+.weather>div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:16px 20px}
+.weather .v{font-size:24px;font-weight:700}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.badge.model{background:var(--brand-soft);color:var(--brand-ink)}
+
+/* ---------- panel scan ---------- */
+.scan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border:2px dashed var(--line);border-radius:var(--r-md);background:var(--surface);min-height:260px;padding:24px;cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--brand);background:var(--brand-soft)}
+.drop img{max-width:100%;max-height:220px;border-radius:var(--r-sm)}
+.field{display:flex;flex-direction:column;gap:6px;margin:16px 0}
+.field label{font-size:13px;color:var(--muted);font-weight:600}
+select,.text{border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;background:var(--surface);width:100%}
+select:focus,.text:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+.result dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 20px;margin:0}
+.result dt{color:var(--muted);font-size:14px}
+.result dd{margin:0;font-weight:600}
+.fault-name{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:4px 0 16px}
+.advice{background:var(--surface-2);border-radius:var(--r-sm);padding:14px 16px;margin-top:16px}
+.annot{margin:0 0 16px}
+.annot canvas{display:block;width:100%;height:auto;border-radius:var(--r-sm);background:var(--surface-2)}
+.annot figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;color:var(--muted);font-size:13px}
+.scores{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.scores li{display:grid;grid-template-columns:140px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:14px}
+.scores .bar{height:8px;border-radius:4px;background:var(--line-soft);overflow:hidden}
+.scores .bar b{display:block;height:100%;border-radius:4px;background:var(--muted)}
+.scores li.top{font-weight:700}
+.scores li.top .bar b{background:var(--brand)}
+.scores .pct{text-align:right;font-variant-numeric:tabular-nums}
+.eval{margin-top:32px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.stats>div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:16px 20px}
+.stats .v{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin-top:4px}
+.evalgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.evalgrid>*{min-width:0}
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft)}
+.tbl th{color:var(--muted);font-weight:600;font-size:13px}
+.tbl td.num,.tbl th.num{text-align:right;font-variant-numeric:tabular-nums}
+.cm-wrap{overflow-x:auto}
+.cm{border-collapse:separate;border-spacing:3px;font-size:13px;margin:0 auto}
+.cm th{color:var(--muted);font-weight:600;padding:4px 6px;text-align:center}
+.cm th.row{text-align:right;white-space:nowrap}
+.cm td{min-width:52px;height:44px;text-align:center;border-radius:6px;font-weight:600;font-variant-numeric:tabular-nums}
+.cm td.diag{outline:2px solid var(--brand);outline-offset:-2px}
+.cm-axis{color:var(--muted);font-size:12px;text-align:center;margin:6px 0 0}
+.warnbox{background:var(--sun-soft);color:var(--sun-ink);border-radius:var(--r-sm);padding:12px 14px;margin-bottom:16px;font-size:14px}
+
+/* ---------- telegram alerts ---------- */
+.alerts{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start}
+.kinds{display:flex;flex-direction:column;gap:8px}
+.kind{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-md);padding:14px 16px;cursor:pointer}
+.kind:hover{border-color:var(--muted)}
+.kind[aria-pressed=true]{border-color:var(--brand);box-shadow:inset 3px 0 0 var(--brand)}
+.kind b{display:block;font-weight:600}
+.kind span{color:var(--muted);font-size:13px}
+.setup{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:18px 20px;margin-bottom:20px}
+.setup ol{margin:10px 0 0;padding-left:20px}
+.setup li{margin:6px 0}
+.setup code{background:var(--surface-2);border-radius:6px;padding:1px 6px;font-size:13px}
+.phone{background:var(--tg-bg);border-radius:28px;padding:14px;border:8px solid var(--tg-frame)}
+.phone-top{display:flex;align-items:center;gap:10px;background:var(--tg-top);border-radius:14px;padding:8px 12px;margin-bottom:12px;color:var(--tg-text)}
+.phone-top .av{width:34px;height:34px;border-radius:50%;background:#1F7A4D;display:grid;place-items:center}
+.phone-top b{font-size:14px;display:block} .phone-top span{font-size:12px;color:var(--muted)}
+.bubble{background:var(--tg-bubble);color:var(--tg-text);border-radius:14px 14px 14px 4px;padding:10px 12px 6px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word;min-height:120px}
+.bubble b{font-weight:700}
+.bubble .stamp{display:block;text-align:right;font-size:11px;color:var(--muted);margin-top:4px}
+.send-row{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+.history{margin-top:28px}
+.auto{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:20px 22px;margin-bottom:28px}
+.auto-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.auto-head h2{margin:0 0 4px}
+.auto-head p{margin:0;max-width:68ch}
+.auto-list{list-style:none;margin:16px 0 0;padding:0}
+.auto-list li{display:grid;grid-template-columns:190px minmax(0,1fr) 170px;gap:16px;padding:11px 0;border-top:1px solid var(--line-soft);font-size:14px;align-items:baseline}
+.auto-list b{font-weight:600}
+.auto-list .when{color:var(--muted)}
+.auto-list .last{color:var(--muted);font-size:13px;text-align:right}
+.auto-list .last.done{color:var(--brand-ink)}
+.kinds-note{margin:-6px 0 14px}
+
+/* ---------- settings ---------- */
+.settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:22px}
+.card h2{margin-bottom:4px}
+.card > .sub{margin:0 0 14px}
+.card .field{margin:12px 0}
+.card .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.msg{font-size:13px}
+.msg.ok{color:var(--brand-ink)} .msg.bad{color:var(--danger)}
+.code{font:700 22px/1.2 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.06em;background:var(--surface-2);border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;margin:14px 0 10px;word-break:break-all}
+.seg{display:flex;flex-direction:column;gap:8px}
+.seg label{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;cursor:pointer;font-weight:600;font-size:14px}
+.seg label:has(input:checked){border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink)}
+.seg input{accent-color:var(--brand);width:16px;height:16px;margin:0}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0 0 14px;font-size:14px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-weight:600}
+
+/* ---------- toast + footnote ---------- */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:var(--r-sm);font-size:14px;transition:opacity .25s,transform .25s;pointer-events:none;max-width:calc(100% - 32px);z-index:30}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.bad{background:var(--danger-solid);color:#FFFFFF}
+.footnote{color:var(--muted);font-size:13px;margin-top:40px}
+
+/* ---------- tablet ---------- */
+@media (max-width:1100px){
+  .hero{grid-template-columns:1fr;padding:24px}
+  .grid2,.scan,.alerts,.settings,.evalgrid{grid-template-columns:1fr}
+  .ledger,.weather{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .auto-list li{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+  .auto-list .when{grid-column:1/-1;grid-row:2}
+}
+/* ---------- phone: bottom bar ---------- */
+@media (max-width:860px){
+  .app{display:block;background:none}
+  .side{position:fixed;inset:auto 0 0 0;height:auto;z-index:20;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:0;border-right:0;border-top:1px solid var(--line)}
+  .side .brand,.side .home,.side-foot{display:none}
+  .nav{flex-direction:row;width:100%;gap:2px}
+  .nav [role=tab]{flex:1;flex-direction:column;gap:3px;padding:7px 2px;font-size:11px;justify-content:center;text-align:center;min-width:0}
+  .nav [role=tab] span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .topbar{padding:14px 16px 4px;gap:10px;position:sticky;top:0;background:var(--bg);z-index:10}
+  .mbrand{display:flex;flex:none}
+  .ttl h1{font-size:20px}
+  .ttl p{display:none}
+  .icon-btn{display:inline-flex;flex:none}
+  #runBtn .long{display:none}
+  .content{padding:12px 16px 104px}
+  .now{font-size:52px}
+  .hero{gap:4px}
+  .auto-head{flex-direction:column;gap:10px}
+  .auto-head .pill{align-self:flex-start;order:-1}
+  .toast{bottom:92px}
+}
+@media (max-width:520px){
+  .ledger,.weather{gap:10px}
+  .stats{grid-template-columns:1fr 1fr}
+  .scores li{grid-template-columns:110px minmax(0,1fr) 52px}
+  .ledger>div,.weather>div{padding:14px 14px}
+  .ledger .v{font-size:24px}
+  .arc-caption{display:grid;grid-template-columns:1fr 1fr;font-size:12px}
+  #sunrise{order:1} #sunset{order:2;text-align:right} #sunLeft{order:3;grid-column:1/-1;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="#today" aria-label="SuriaMind, go to Today">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 22a12 12 0 0 1 24 0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="21" cy="12.6" r="4.2" fill="#E2A23A"/><path d="M3 26h24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <b>SuriaMind</b>
+    </a>
+    <div class="home"><b id="homeName">Your home</b><span id="homePlace">Shah Alam, Selangor</span></div>
+    <nav class="nav" role="tablist" aria-label="Sections" aria-orientation="vertical">
+      <button role="tab" id="tab-today" aria-controls="view-today" aria-selected="true"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Today</span></button>
+      <button role="tab" id="tab-forecast" aria-controls="view-forecast" aria-selected="false" tabindex="-1"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Forecast</span></button>
+      <button role="tab" id="tab-panels" aria-controls="view-panels" aria-selected="false" tabindex="-1"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-2 14H5z"/><path d="M2.5 12h19M9 5l-1 14M15 5l1 14"/></svg><span>Panels</span></button>
+      <button role="tab" id="tab-scan" aria-controls="view-scan" aria-selected="false" tabindex="-1"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Panel scan</span></button>
+      <button role="tab" id="tab-alerts" aria-controls="view-alerts" aria-selected="false" tabindex="-1"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span>Alerts</span></button>
+      <button role="tab" id="tab-settings" aria-controls="view-settings" aria-selected="false" tabindex="-1"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
+    </nav>
+    <div class="side-foot">
+      <button class="chip" id="tgChip" type="button"><span class="dot"></span><span id="tgChipText">Checking Telegram…</span></button>
+      <button class="tbtn" id="themeBtn" type="button"></button>
+      <div class="who"><div><b id="whoName">–</b><span id="whoUser"></span></div><button class="link" id="signOut" type="button">Sign out</button></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <span class="mbrand" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 30 30"><path d="M3 22a12 12 0 0 1 24 0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="21" cy="12.6" r="4.2" fill="#E2A23A"/><path d="M3 26h24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span>
+      <div class="ttl"><h1 id="pageTitle">Today</h1><p id="pageSub">What your panels are doing now</p></div>
+      <button class="icon-btn" id="themeBtnM" type="button"></button>
+      <button class="btn primary" id="runBtn" type="button"><span class="spinner" aria-hidden="true"></span><span>Run<span class="long"> SuriaMind</span></span></button>
+    </header>
+
+    <main class="content">
+      <div class="notice" id="offline" role="alert">
+        <span>SuriaMind can't reach its server. Start it with <code>python scripts/07_run_api.py</code>, then retry.</span>
+        <button class="btn" type="button" id="retryBtn">Retry</button>
+      </div>
+
+      <!-- TODAY -->
+      <section id="view-today" role="tabpanel" aria-labelledby="tab-today">
+        <div class="hero">
+          <div>
+            <div class="label">Generating now</div>
+            <div class="now"><span id="nowKw">–</span><small>kW</small></div>
+            <div class="label" id="nowNote">&nbsp;</div>
+            <div class="decision" aria-live="polite">
+              <div class="verb"><i aria-hidden="true"></i><span id="decVerb">Waiting for the first decision</span></div>
+              <p id="decWhy">SuriaMind decides by itself every few minutes. Press Run SuriaMind to decide now.</p>
+              <div class="meta" id="decMeta"></div>
+            </div>
+          </div>
+          <div>
+            <div class="arc-box" id="arc" role="img" aria-label="Today's path of the sun"></div>
+            <div class="arc-caption"><span id="sunrise">Sunrise 7:10 AM</span><span id="sunLeft"></span><span id="sunset">Sunset 7:20 PM</span></div>
+          </div>
+        </div>
+
+        <div class="ledger">
+          <div><div class="k">Battery</div><div class="v"><span id="bat">–</span><small>%</small></div><div class="meter"><b id="batBar" style="width:0"></b></div></div>
+          <div><div class="k">Generated today</div><div class="v"><span id="gen">–</span><small>kWh</small></div><div class="n" id="genNote"></div></div>
+          <div><div class="k">Used by your home</div><div class="v"><span id="used">–</span><small>kWh</small></div><div class="n" id="usedNote"></div></div>
+          <div><div class="k">Saved on your bill</div><div class="v save">RM <span id="save">–</span></div><div class="n" id="soldNote"></div></div>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <div class="section-head"><h2>Next 24 hours</h2><span class="sub" id="fcSum"></span></div>
+            <div class="panel chart"><div id="fc24"></div>
+              <div class="legend"><span><i style="background:var(--brand)"></i>Expected solar (kW)</span><span><i style="background:var(--sun)"></i>This hour</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="section-head"><h2>Panels</h2><span class="sub" id="panelSum"></span></div>
+            <div class="panel" id="panelsMini"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:32px">
+          <div class="section-head"><h2>What SuriaMind did</h2><span class="sub">Newest first</span></div>
+          <div class="panel"><ul class="feed" id="feed"></ul></div>
+        </div>
+      </section>
+
+      <!-- FORECAST -->
+      <section id="view-forecast" role="tabpanel" aria-labelledby="tab-forecast" hidden>
+        <div class="section-head"><h2>Solar forecast, next 3 days</h2><span class="badge" id="fcMethod">–</span></div>
+        <div class="panel chart"><div id="fc72"></div>
+          <div class="legend"><span><i style="background:var(--brand)"></i>Expected solar (kW per hour)</span><span><i style="background:var(--sun)"></i>This hour</span></div>
+        </div>
+        <p class="sub" id="fcTotals"></p>
+        <div class="section-head" style="margin-top:28px"><h2>Weather now in Shah Alam</h2><span class="badge" id="wxSource">–</span></div>
+        <div class="weather">
+          <div><div class="sub">Temperature</div><div class="v"><span id="wxT">–</span> °C</div></div>
+          <div><div class="sub">Humidity</div><div class="v"><span id="wxH">–</span> %</div></div>
+          <div><div class="sub">Cloud cover</div><div class="v"><span id="wxC">–</span> %</div></div>
+          <div><div class="sub">Sunlight</div><div class="v"><span id="wxI">–</span> W/m²</div></div>
+        </div>
+      </section>
+
+      <!-- PANELS -->
+      <section id="view-panels" role="tabpanel" aria-labelledby="tab-panels" hidden>
+        <div class="section-head"><h2>Each panel against what it should produce</h2><span class="sub" id="panelSum2"></span></div>
+        <div class="panel" id="panelsFull"></div>
+        <p class="sub">The bar shows output as a share of what the current sunlight allows. A drop of more than 15% is flagged.</p>
+      </section>
+
+      <!-- PANEL SCAN -->
+      <section id="view-scan" role="tabpanel" aria-labelledby="tab-scan" hidden>
+        <div class="scan">
+          <div>
+            <div class="section-head"><h2>Check a panel from a photo</h2></div>
+            <label class="drop" id="drop" for="file">
+              <img id="preview" alt="" hidden>
+              <span id="dropText"><b>Choose a photo</b><br><span class="sub">or drag it here. JPG, PNG or WEBP, up to 10 MB.</span></span>
+            </label>
+            <input type="file" id="file" accept="image/jpeg,image/png,image/webp" class="sr-only">
+            <div class="field">
+              <label for="panelSel">Which panel is in the photo?</label>
+              <select id="panelSel"><option>Panel-A</option><option>Panel-B</option><option selected>Panel-C</option><option>Panel-D</option></select>
+            </div>
+            <button class="btn primary" type="button" id="scanBtn" disabled><span class="spinner" aria-hidden="true"></span><span>Check this panel</span></button>
+          </div>
+          <div>
+            <div class="section-head"><h2>Result</h2></div>
+            <div class="panel result" id="scanResult" aria-live="polite"><p class="empty">Choose a photo and press Check this panel. If a fault is found, the result is also sent to your Telegram.</p></div>
+          </div>
+        </div>
+
+        <div class="eval">
+          <div class="section-head"><h2>Testing and evaluation</h2><span class="sub" id="evalWhen"></span></div>
+          <div id="evalBody"><p class="empty">Loading…</p></div>
+        </div>
+      </section>
+
+      <!-- TELEGRAM ALERTS -->
+      <section id="view-alerts" role="tabpanel" aria-labelledby="tab-alerts" hidden>
+        <div class="setup" id="tgSetup" hidden>
+          <h2>Connect Telegram to receive alerts</h2>
+          <ol>
+            <li>In Telegram, message <b>@BotFather</b>, send <code>/newbot</code> and copy the token.</li>
+            <li>Message <b>@userinfobot</b>, send <code>/start</code> and copy your Id.</li>
+            <li>Open your new bot and press <b>Start</b>.</li>
+            <li>Put both in <code>.env</code> as <code>TELEGRAM_BOT_TOKEN</code> and <code>TELEGRAM_CHAT_ID</code>, then restart the server.</li>
+          </ol>
+          <p class="sub" style="margin:10px 0 0">Until then you can still preview every alert here.</p>
+        </div>
+        <div class="auto" id="autoCard">
+          <div class="auto-head">
+            <div><h2>Automatic alerts</h2><p class="sub" id="autoNote">Loading…</p></div>
+            <span class="pill off" id="autoPill">…</span>
+          </div>
+          <ul class="auto-list" id="autoList"></ul>
+        </div>
+        <div class="alerts">
+          <div>
+            <div class="section-head"><h2>Send one now</h2></div>
+            <p class="sub kinds-note">Preview any alert, or send it straight away for a test or a demo.</p>
+            <div class="kinds" id="kinds">
+              <button class="kind" type="button" data-kind="test" aria-pressed="true"><div><b>Connection test</b><span>Checks that messages reach your phone</span></div></button>
+              <button class="kind" type="button" data-kind="morning" aria-pressed="false"><div><b>Morning forecast</b><span>Expected solar for the next 24 hours and the best hours for appliances</span></div></button>
+              <button class="kind" type="button" data-kind="decision" aria-pressed="false"><div><b>Energy decision</b><span>Whether SuriaMind is storing, selling or using your energy</span></div></button>
+              <button class="kind" type="button" data-kind="anomaly" aria-pressed="false"><div><b>Low output</b><span>A panel is producing less than the sunlight allows</span></div></button>
+              <button class="kind" type="button" data-kind="daily_report" aria-pressed="false"><div><b>Daily report</b><span>What your panels made, used, sold and saved</span></div></button>
+            </div>
+            <div class="history">
+              <div class="section-head"><h2>Recently sent</h2></div>
+              <div class="panel"><ul class="feed" id="tgHistory"></ul></div>
+            </div>
+          </div>
+          <div>
+            <div class="phone" aria-label="How the message looks in Telegram">
+              <div class="phone-top">
+                <div class="av"><svg width="20" height="20" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 22a12 12 0 0 1 24 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="21" cy="12.6" r="4.2" fill="#F2B84B"/></svg></div>
+                <div><b>SuriaMind</b><span>bot</span></div>
+              </div>
+              <div class="bubble" id="bubble">Loading preview…</div>
+            </div>
+            <div class="send-row">
+              <button class="btn primary" type="button" id="sendBtn"><span class="spinner" aria-hidden="true"></span><span>Send to Telegram</span></button>
+              <span class="sub" id="sendStatus" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+        <div class="settings">
+          <div class="card">
+            <h2>Your name</h2>
+            <p class="sub">Shown on your dashboard and in Telegram messages.</p>
+            <form id="nameForm" novalidate>
+              <div class="field"><label for="nameInput">Name</label><input class="text" id="nameInput" maxlength="40" autocomplete="name"></div>
+              <div class="actions"><button class="btn primary" type="submit"><span class="spinner" aria-hidden="true"></span><span>Save name</span></button><span class="msg" id="nameMsg" aria-live="polite"></span></div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Appearance</h2>
+            <p class="sub">Choose how SuriaMind looks on this device.</p>
+            <div class="seg" role="radiogroup" aria-label="Appearance">
+              <label><input type="radio" name="theme" value="light"> Light</label>
+              <label><input type="radio" name="theme" value="dark"> Dark</label>
+              <label><input type="radio" name="theme" value="system"> Match my device</label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Change password</h2>
+            <p class="sub">Other phones and computers signed in to SuriaMind will be signed out.</p>
+            <form id="pwForm" novalidate>
+              <div class="field"><label for="pwCur">Current password</label><input class="text" id="pwCur" type="password" autocomplete="current-password"></div>
+              <div class="field"><label for="pwNew">New password</label><input class="text" id="pwNew" type="password" autocomplete="new-password"><span class="sub">At least 8 characters.</span></div>
+              <div class="field"><label for="pwNew2">Type the new password again</label><input class="text" id="pwNew2" type="password" autocomplete="new-password"></div>
+              <div class="actions"><button class="btn primary" type="submit"><span class="spinner" aria-hidden="true"></span><span>Change password</span></button><span class="msg" id="pwMsg" aria-live="polite"></span></div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Recovery code</h2>
+            <p class="sub" id="rcStatus">If you forget your password, the recovery code lets you set a new one from the sign-in page.</p>
+            <form id="rcForm" novalidate>
+              <div class="field"><label for="rcPw">Your password</label><input class="text" id="rcPw" type="password" autocomplete="current-password"></div>
+              <div class="actions"><button class="btn" type="submit"><span class="spinner" aria-hidden="true"></span><span>Make a new recovery code</span></button><span class="msg" id="rcMsg" aria-live="polite"></span></div>
+            </form>
+            <div id="rcOut" hidden>
+              <div class="code" id="rcCode" aria-label="New recovery code"></div>
+              <p class="sub" style="margin:0 0 10px">Save it now: it is shown only once. Your old code no longer works.</p>
+              <button class="btn" type="button" id="rcCopy">Copy code</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Account</h2>
+            <dl class="kv"><dt>Username</dt><dd id="setUser">–</dd><dt>Telegram</dt><dd id="setTg">–</dd></dl>
+            <button class="btn" type="button" id="signOut2">Sign out</button>
+          </div>
+        </div>
+      </section>
+
+      <p class="footnote" id="footnote">Simulated home: battery, demand and savings are simulated because no inverter is connected. Weather and forecasts come from the SuriaMind server.</p>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const API = ""; // served by the SuriaMind server itself: open http://localhost:8000
+const $ = (id) => document.getElementById(id);
+const SUNRISE = 7 + 10 / 60, SUNSET = 19 + 20 / 60; // Shah Alam varies by only ~20 min through the year
+const VERBS = { store: "Storing energy in your battery", sell: "Selling surplus to TNB", use: "Powering your home from solar" };
+const PAGES = {
+  today: ["Today", "What your panels are doing now"], forecast: ["Forecast", "Expected solar and the weather"],
+  panels: ["Panels", "Each panel against what it should produce"], scan: ["Panel scan", "Check a panel from a photo"],
+  alerts: ["Telegram alerts", "What SuriaMind sends to your phone"], settings: ["Settings", "Your account and how SuriaMind looks"],
+};
+let state = null, health = null, selectedKind = "test", forecast24 = [];
+
+const fmtTime = (d) => { const h = d.getHours(); return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+const fmtHour = (h) => { const x = ((h % 24) + 24) % 24; return (x % 12 || 12) + (x < 12 ? " AM" : " PM"); };
+const fixed = (n, d = 1) => (typeof n === "number" && isFinite(n) ? n.toFixed(d) : "–");
+const title = (s) => String(s || "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k === "class" ? (n.className = v) : n.setAttribute(k, v);
+  for (const k of kids) n.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return n;
+}
+function toast(msg, bad = false) {
+  const t = $("toast"); t.textContent = msg; t.classList.toggle("bad", bad); t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 3600);
+}
+async function api(path, opts) {
+  const r = await fetch(API + path, { credentials: "same-origin", ...opts });
+  if (r.status === 401) {           // signed out or session expired: sign in, then come back here
+    location.replace("/login?next=" + encodeURIComponent(location.pathname + location.hash));
+    throw Object.assign(new Error("Please sign in."), { status: 401 });
+  }
+  let body = null; try { body = await r.json(); } catch (_) {}
+  if (!r.ok) {
+    let msg = body && body.detail;
+    if (typeof msg !== "string") msg = `Request failed (${r.status})`;
+    const e = new Error(msg); e.status = r.status; throw e;
+  }
+  $("offline").classList.remove("show");
+  return body;
+}
+const jsonPost = (path, data, method = "POST") => api(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+function offline(e) { if (!e.status) $("offline").classList.add("show"); }
+function busy(btn, on) { btn.disabled = on; btn.classList.toggle("busy", on); }
+
+/* ---------- theme: light / dark / match device ---------- */
+const ICON_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const ICON_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+function themePref() { try { return localStorage.getItem("suriamind-theme") || "system"; } catch (_) { return "system"; } }
+function applyTheme(pref, save) {
+  if (save) { try { localStorage.setItem("suriamind-theme", pref); } catch (_) {} }
+  const dark = pref === "dark" || (pref === "system" && darkQuery.matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  $("themeBtn").innerHTML = (dark ? ICON_SUN : ICON_MOON) + `<span>${dark ? "Light mode" : "Dark mode"}</span>`;
+  $("themeBtnM").innerHTML = dark ? ICON_SUN : ICON_MOON;
+  $("themeBtn").setAttribute("aria-label", label); $("themeBtnM").setAttribute("aria-label", label);
+  document.querySelectorAll('input[name="theme"]').forEach((r) => { r.checked = r.value === pref; });
+}
+const flipTheme = () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true);
+$("themeBtn").addEventListener("click", flipTheme);
+$("themeBtnM").addEventListener("click", flipTheme);
+document.querySelectorAll('input[name="theme"]').forEach((r) => r.addEventListener("change", () => applyTheme(r.value, true)));
+darkQuery.addEventListener("change", () => { if (themePref() === "system") applyTheme("system"); });
+applyTheme(themePref());
+
+/* ---------- pages ---------- */
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function selectTab(tab, focus) {
+  tabs.forEach((t) => {
+    const on = t === tab;
+    t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1;
+    $(t.getAttribute("aria-controls")).hidden = !on;
+  });
+  if (focus) tab.focus();
+  const name = tab.id.replace("tab-", "");
+  $("pageTitle").textContent = PAGES[name][0]; $("pageSub").textContent = PAGES[name][1];
+  document.title = `${PAGES[name][0]} — SuriaMind`;
+  $("footnote").hidden = name === "settings" || !(state && state.simulated);
+  if (name === "today") { drawArc(); if (chartData.fc24) bars("fc24", chartData.fc24.rows, chartData.fc24); }
+  if (name === "forecast") loadForecast72();
+  if (name === "alerts") { loadAlerts(); loadPreview(); }
+  if (name === "settings") loadMe();
+  if (name === "scan") loadEvaluation();
+  history.replaceState(null, "", "#" + name);
+  scrollTo(0, 0);
+}
+tabs.forEach((t, i) => {
+  t.addEventListener("click", () => selectTab(t));
+  t.addEventListener("keydown", (e) => {
+    const d = ["ArrowDown", "ArrowRight"].includes(e.key) ? 1 : ["ArrowUp", "ArrowLeft"].includes(e.key) ? -1 : 0;
+    if (d) { e.preventDefault(); selectTab(tabs[(i + d + tabs.length) % tabs.length], true); }
+  });
+});
+$("tgChip").addEventListener("click", () => selectTab($("tab-alerts"), true));
+document.querySelector(".brand").addEventListener("click", (e) => { e.preventDefault(); selectTab($("tab-today"), true); });
+
+/* ---------- sun arc (the hero is dark green in both themes) ---------- */
+function drawArc() {
+  const W = Math.max(280, Math.round($("arc").clientWidth || 560));
+  const rx = W / 2 - 34, ry = Math.min(165, rx * 0.7), base = ry + 44, H = base + 32, cx = W / 2;
+  const now = new Date(), h = now.getHours() + now.getMinutes() / 60;
+  const f = Math.min(1, Math.max(0, (h - SUNRISE) / (SUNSET - SUNRISE)));
+  const day = h >= SUNRISE && h <= SUNSET;
+  const pt = (t) => [cx - rx * Math.cos(Math.PI * t), base - ry * Math.sin(Math.PI * t)];
+  const path = (a, b) => { let d = ""; for (let i = 0; i <= 60; i++) { const [x, y] = pt(a + (b - a) * i / 60); d += (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1); } return d; };
+  const [sx, sy] = pt(f);
+  const cs = getComputedStyle(document.documentElement);
+  const line = cs.getPropertyValue("--hero-line").trim(), sun = cs.getPropertyValue("--hero-sun").trim(), muted = cs.getPropertyValue("--hero-muted").trim();
+  const ticks = [SUNRISE, 10, 13, 16, SUNSET].map((hr) => {
+    const [x, y] = pt((hr - SUNRISE) / (SUNSET - SUNRISE));
+    return `<circle cx="${x}" cy="${y}" r="2.5" fill="${muted}" opacity=".7"/>`;
+  }).join("");
+  $("arc").innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <defs><radialGradient id="glow"><stop offset="0" stop-color="${sun}" stop-opacity=".55"/><stop offset="1" stop-color="${sun}" stop-opacity="0"/></radialGradient></defs>
+    <line x1="10" y1="${base}" x2="${W - 10}" y2="${base}" stroke="${line}" stroke-width="1.5"/>
+    <path d="${path(0, 1)}" fill="none" stroke="${line}" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>
+    ${day ? `<path id="done" d="${path(0, f)}" fill="none" stroke="${sun}" stroke-width="3" stroke-linecap="round"/>` : ""}
+    ${ticks}
+    ${day ? `<g transform="translate(${sx} ${sy})"><circle r="38" fill="url(#glow)"/><circle r="13" fill="${sun}"/></g>` : ""}
+    <text x="${pt(0)[0]}" y="${base + 22}" fill="${muted}" font-size="12" text-anchor="middle">${fmtHour(7)}</text>
+    <text x="${cx}" y="${base + 22}" fill="${muted}" font-size="12" text-anchor="middle">1 PM</text>
+    <text x="${pt(1)[0]}" y="${base + 22}" fill="${muted}" font-size="12" text-anchor="middle">7 PM</text>
+  </svg>`;
+  const left = SUNSET - h;
+  $("sunLeft").textContent = !day ? (h < SUNRISE ? "Before sunrise" : "After sunset")
+    : left >= 1 ? `${Math.floor(left)} h ${Math.round((left % 1) * 60)} min of sun left` : `${Math.round(left * 60)} min of sun left`;
+  const done = document.getElementById("done");
+  if (done && !matchMedia("(prefers-reduced-motion: reduce)").matches && !drawArc.played) {
+    drawArc.played = true;
+    const len = done.getTotalLength();
+    done.style.strokeDasharray = len; done.style.strokeDashoffset = len;
+    done.getBoundingClientRect();
+    done.style.transition = "stroke-dashoffset 1.4s ease-out"; done.style.strokeDashoffset = 0;
+  }
+}
+
+/* ---------- bar chart (SVG, no libraries; colours come from the theme) ---------- */
+const chartData = {};
+function bars(target, rows, { height = 200, nowIndex = 0 } = {}) {
+  const box = $(target);
+  chartData[target] = { rows, height, nowIndex };
+  if (!rows.length) { box.replaceChildren(el("p", { class: "empty" }, "No forecast available yet.")); return; }
+  const W = Math.max(280, Math.round(box.clientWidth || 720)), H = height, pad = { l: 34, r: 8, t: 10, b: 26 };
+  const labelEvery = Math.max(1, Math.ceil(rows.length / Math.floor((W - pad.l) / 52)));
+  const max = Math.max(0.5, ...rows.map((r) => r.forecast_kw));
+  const top = Math.ceil(max * 2) / 2, bw = (W - pad.l - pad.r) / rows.length;
+  const y = (v) => pad.t + (H - pad.t - pad.b) * (1 - v / top);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Expected solar output per hour">`;
+  for (let i = 0; i <= 2; i++) {
+    const v = (top / 2) * i, yy = y(v);
+    s += `<line class="grid" x1="${pad.l}" x2="${W - pad.r}" y1="${yy}" y2="${yy}"/>` +
+         `<text class="axis" x="${pad.l - 6}" y="${yy + 4}" text-anchor="end">${v.toFixed(1)}</text>`;
+  }
+  rows.forEach((r, i) => {
+    const x = pad.l + i * bw + bw * 0.15, w = bw * 0.7, yy = y(r.forecast_kw), hh = Math.max(0, y(0) - yy);
+    const d = new Date(r.datetime);
+    s += `<rect class="bar${i === nowIndex ? " now" : ""}" x="${x.toFixed(1)}" y="${yy.toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" rx="2"><title>${fmtHour(d.getHours())}: ${r.forecast_kw.toFixed(2)} kW</title></rect>`;
+    if (i % labelEvery === 0) s += `<text class="axis" x="${(x + w / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle">${d.getHours() === 0 ? d.toLocaleDateString("en-MY", { weekday: "short" }) : fmtHour(d.getHours())}</text>`;
+  });
+  box.innerHTML = s + "</svg>";
+}
+
+/* ---------- panels ---------- */
+function panelRows(target, panels) {
+  const box = $(target); box.replaceChildren();
+  if (!panels.length) { box.append(el("p", { class: "empty" }, "No panels configured.")); return; }
+  panels.forEach((p) => {
+    const share = p.expected_kw > 0.05 ? Math.min(100, (p.output_kw / p.expected_kw) * 100) : 0;
+    const sev = p.status === "normal" ? "normal" : p.drop_pct >= 30 ? "critical" : "warning";
+    const label = p.expected_kw <= 0.05 ? "No sun" : p.status === "normal" ? "Normal" : `${p.drop_pct}% below expected`;
+    const track = el("div", { class: "track" + (sev === "warning" ? " warn" : sev === "critical" ? " crit" : "") }, el("b", { style: `width:${share.toFixed(0)}%` }));
+    box.append(el("div", { class: "prow" },
+      el("div", {}, el("div", { class: "name" }, p.id), el("div", { class: "where" }, `Faces ${p.location.toLowerCase()}, making ${fixed(p.output_kw, 2)} of ${fixed(p.expected_kw, 2)} kW`)),
+      el("span", { class: "pill " + (p.expected_kw <= 0.05 ? "normal" : sev) }, label), track));
+  });
+}
+function panelSummary(panels) {
+  const bad = panels.filter((p) => p.status !== "normal").length;
+  return bad ? `${bad} need${bad === 1 ? "s" : ""} attention` : `All ${panels.length} healthy`;
+}
+
+/* ---------- today ---------- */
+function renderState(d) {
+  state = d;
+  $("homeName").textContent = `${d.homeowner}'s home`;
+  $("homePlace").textContent = d.location;
+  $("nowKw").textContent = fixed(d.current_output_kw, 2);
+  $("nowNote").textContent = d.current_output_kw > 0.05 ? "From all panels together" : "Panels are resting until the sun is up";
+  $("bat").textContent = fixed(d.battery_pct, 0);
+  $("batBar").style.width = Math.max(0, Math.min(100, d.battery_pct)) + "%";
+  $("gen").textContent = fixed(d.total_today_kwh);
+  $("used").textContent = fixed(d.used_today_kwh);
+  $("usedNote").textContent = "Simulated household demand";
+  $("genNote").textContent = "Since midnight";
+  $("save").textContent = fixed(d.savings_today_rm, 2);
+  $("soldNote").textContent = `Includes ${fixed(d.sold_today_kwh)} kWh sold to TNB`;
+  if (d.last_confidence > 0) {
+    $("decVerb").textContent = VERBS[d.last_decision] || title(d.last_decision);
+    $("decWhy").textContent = d.last_reason;
+    $("decMeta").textContent = `${d.last_confidence}% confidence, decided at ${fmtTime(new Date(d.last_updated))}`;
+  }
+  panelRows("panelsMini", d.panels); panelRows("panelsFull", d.panels);
+  $("panelSum").textContent = $("panelSum2").textContent = panelSummary(d.panels);
+  const feed = $("feed"); feed.replaceChildren();
+  if (!d.agent_log.length) feed.append(el("li", { class: "empty" }, "Nothing yet. Press Run SuriaMind or check a panel photo."));
+  d.agent_log.slice(0, 8).forEach((l) => feed.append(el("li", {}, el("time", {}, l.time), el("span", { class: "t-" + l.type }, l.message))));
+  $("footnote").hidden = !d.simulated || !$("view-settings").hidden;
+}
+async function loadState() {
+  try { renderState(await api("/state")); } catch (e) { offline(e); }
+}
+async function loadForecast24() {
+  try {
+    const d = await api("/forecast?hours=24");
+    forecast24 = d.forecast;
+    bars("fc24", d.forecast, { height: 190, nowIndex: 0 });
+    $("fcSum").textContent = `${fixed(d.total_kwh)} kWh expected`;
+  } catch (e) { offline(e); }
+}
+async function loadForecast72() {
+  try {
+    const [d, w] = await Promise.all([api("/forecast?hours=72"), api("/weather")]);
+    bars("fc72", d.forecast, { height: 240, nowIndex: 0 });
+    $("fcMethod").textContent = d.method === "prophet" ? "Prophet model" : "Physics estimate (model not trained yet)";
+    $("fcMethod").className = "badge" + (d.method === "prophet" ? " model" : "");
+    $("fcTotals").textContent = `About ${fixed(d.total_kwh)} kWh over the next ${d.count} hours.`;
+    $("wxT").textContent = fixed(w.temperature_c); $("wxH").textContent = fixed(w.humidity_pct, 0);
+    $("wxC").textContent = fixed(w.cloud_cover_pct, 0); $("wxI").textContent = fixed(w.irradiance_wm2, 0);
+    $("wxSource").textContent = w.source === "open-meteo" ? "Live from Open-Meteo" : "Estimate (offline)";
+  } catch (e) { offline(e); }
+}
+
+/* ---------- run ---------- */
+$("runBtn").addEventListener("click", async () => {
+  const b = $("runBtn"); busy(b, true);
+  try {
+    const d = await api("/agent/run", { method: "POST" });
+    await loadState();
+    const how = d.mode === "llm" ? "AI agent" : "rules";
+    toast(`${VERBS[d.decision.decision] || title(d.decision.decision)} (decided by ${how})`);
+    if (d.llm_error) toast("AI agent unavailable, so the rules decided: " + d.llm_error, true);
+  } catch (e) { offline(e); toast(e.message, true); }
+  busy(b, false);
+});
+
+/* ---------- panel scan ---------- */
+let chosen = null;
+function choose(file) {
+  if (!file) return;
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { toast("Choose a JPG, PNG or WEBP photo.", true); return; }
+  if (file.size > 10 * 1024 * 1024) { toast("That photo is larger than 10 MB.", true); return; }
+  chosen = file;
+  const img = $("preview"); img.src = URL.createObjectURL(file); img.alt = "Photo of " + $("panelSel").value; img.hidden = false;
+  $("dropText").replaceChildren(el("span", { class: "sub" }, file.name + " — choose another"));
+  $("scanBtn").disabled = false;
+}
+$("file").addEventListener("change", (e) => choose(e.target.files[0]));
+const drop = $("drop");
+["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", (e) => choose(e.dataTransfer.files[0]));
+$("scanBtn").addEventListener("click", async () => {
+  if (!chosen) return;
+  const b = $("scanBtn"); busy(b, true);
+  const fd = new FormData(); fd.append("file", chosen); fd.append("panel_id", $("panelSel").value);
+  try {
+    const { result: r } = await api("/vision/analyse", { method: "POST", body: fd });
+    const box = $("scanResult"); box.replaceChildren();
+    const sevLabel = { normal: "No action needed", warning: "Needs attention", critical: "Urgent" }[r.severity] || r.severity;
+    const fig = await annotate(chosen, r);
+    if (fig) box.append(fig);
+    box.append(
+      el("div", { class: "sub" }, r.panel_id),
+      el("div", { class: "fault-name" }, r.fault_type === "clean" ? "Panel looks clean" : title(r.fault_type)),
+      el("dl", {},
+        el("dt", {}, "Urgency"), el("dd", {}, el("span", { class: "pill " + r.severity }, sevLabel)),
+        el("dt", {}, "Confidence"), el("dd", {}, typeof r.confidence === "number" ? r.confidence + "%" : "Not available"),
+        el("dt", {}, "Checked by"), el("dd", {}, r.method === "yolov8" ? "YOLOv8 vision model" : "Quick brightness check (vision model not trained yet)"),
+        ...(r.region_method && r.region_method !== "none" && r.fault_type !== "clean" ? [el("dt", {}, "Marked"),
+          el("dd", {}, markedText(r))] : [])),
+      el("div", { class: "advice" }, r.recommendation));
+    if (Array.isArray(r.probabilities) && r.probabilities.length) {
+      box.append(el("h3", { class: "sub", style: "margin:18px 0 0;font-weight:600" }, "Score for every class"),
+        el("ul", { class: "scores" }, ...r.probabilities.map((p, i) => el("li", { class: i === 0 ? "top" : "" },
+          el("span", {}, title(p.class)),
+          el("span", { class: "bar" }, el("b", { style: `width:${Math.max(0, Math.min(100, p.pct))}%` })),
+          el("span", { class: "pct" }, p.pct.toFixed(1) + "%")))));
+    }
+    if (r.severity !== "normal") box.append(el("p", { class: "sub", style: "margin:12px 0 0" },
+      health && health.telegram_enabled ? "This result was also sent to your Telegram." : "Connect Telegram to get results like this on your phone."));
+    loadState();
+  } catch (e) { offline(e); toast(e.message, true); }
+  busy(b, false);
+});
+
+/* ---------- the photo with the result drawn on it: one labelled box per spot found (vision/locate.py) ---------- */
+const SEV_COLOUR = { normal: ["#1F7A4D", "#FFFFFF"], warning: ["#E2A23A", "#13261B"], critical: ["#B42318", "#FFFFFF"] };
+function loadImage(file) {
+  return new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = URL.createObjectURL(file); });
+}
+function tag(g, text, x, y, bw, bh0, col, ink, fs, W, H, placed, avoid = []) {   // a label by its box, inside the photo, clear of other labels and boxes
+  g.font = `700 ${fs}px "Plus Jakarta Sans", system-ui, sans-serif`;
+  const padX = Math.round(fs * 0.4), bh = Math.round(fs * 1.45), tw = Math.min(W, g.measureText(text).width + padX * 2);
+  const lx = Math.max(0, Math.min(x, W - tw));
+  const fit = (ly) => Math.max(0, Math.min(ly, H - bh));
+  const hits = (ly) => [...placed, ...avoid].some((p) => lx < p.x + p.w && p.x < lx + tw && ly < p.y + p.h && p.y < ly + bh);
+  const tries = [y - bh, y + bh0, y].map(fit);           // above the box, below it, inside its top edge
+  const ly = tries.find((v) => !hits(v)) ?? tries.find((v) => !placed.some((p) => lx < p.x + p.w && p.x < lx + tw && v < p.y + p.h && p.y < v + bh)) ?? tries[0];
+  placed.push({ x: lx, y: ly, w: tw, h: bh });
+  g.fillStyle = col; g.fillRect(lx, ly, tw, bh);
+  g.fillStyle = ink; g.textBaseline = "middle"; g.fillText(text, lx + padX, ly + bh / 2 + 1, tw - padX * 2);
+}
+function markedText(r) {
+  const n = (r.regions || []).length, s = n === 1 ? "" : "s";
+  return r.region_method === "spots" ? `${n} spot${s} found in the photo` : `${n} area${s} the model relied on`;
+}
+function regionCaption(r, n) {
+  if (r.fault_type === "clean") return "No fault found, so nothing is marked.";
+  if (r.region_method === "spots") return `${n} ${n === 1 ? "spot" : "spots"} of bird droppings marked. Each box sits on a spot found in the photo.`;
+  if (r.region_method === "attention") return `The ${n === 1 ? "box shows the area" : `${n} boxes show the areas`} the model relied on most for its answer: covering ${n === 1 ? "it" : "them"} lowers its score the most.`;
+  return "The fault applies to the whole photo, so the label covers the whole panel.";
+}
+async function annotate(file, r) {
+  let img;
+  try { img = await loadImage(file); } catch (_) { return null; }
+  const scale = Math.min(1600, Math.max(900, img.naturalWidth)) / img.naturalWidth;   // small photos are enlarged so labels stay sharp
+  const W = Math.round(img.naturalWidth * scale), H = Math.round(img.naturalHeight * scale);
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d"); g.drawImage(img, 0, 0, W, H);
+  URL.revokeObjectURL(img.src);
+  const [col, ink] = SEV_COLOUR[r.severity] || SEV_COLOUR.warning;
+  const lw = Math.max(2, Math.round(W / 300)), fs = Math.round(W / 32);
+  const name = r.fault_type === "clean" ? "Clean" : title(r.fault_type);
+  const conf = typeof r.confidence === "number" ? ` ${r.confidence}%` : "";
+  const regions = (Array.isArray(r.regions) ? r.regions : []).filter((b) =>
+    [b.x, b.y, b.w, b.h].every((v) => typeof v === "number" && isFinite(v)) && b.w > 0 && b.h > 0);
+  g.lineJoin = "round";
+  const placed = [];
+  if (regions.length && r.fault_type !== "clean") {
+    const rects = regions.map((b) => {
+      const x = Math.round(Math.max(0, b.x) * W), y = Math.round(Math.max(0, b.y) * H);
+      return { x, y, w: Math.round(Math.min(1 - Math.max(0, b.x), b.w) * W), h: Math.round(Math.min(1 - Math.max(0, b.y), b.h) * H) };
+    });
+    regions.forEach((b, i) => {
+      const { x, y, w, h } = rects[i];
+      g.strokeStyle = "rgba(0,0,0,.45)"; g.lineWidth = lw + 2; g.strokeRect(x, y, w, h);   // dark edge so the box shows on white panels
+      g.strokeStyle = col; g.lineWidth = lw; g.strokeRect(x, y, w, h);
+      const label = r.region_method === "spots" ? `${i + 1} ${b.label || name}${i === 0 ? conf : ""}` : `${i + 1} Model focus`;
+      tag(g, label, x - lw / 2, y - lw / 2, w + lw, h + lw, col, ink, fs, W, H, placed, rects.filter((_, j) => j !== i));
+    });
+  } else {
+    g.strokeStyle = col; g.lineWidth = lw * 2; g.strokeRect(lw, lw, W - lw * 2, H - lw * 2);
+    tag(g, name + (conf || " (quick check)"), 0, 0, W, 0, col, ink, Math.round(fs * 1.2), W, H, placed);
+  }
+  const text = regionCaption(r, regions.length);
+  c.setAttribute("role", "img");
+  c.setAttribute("aria-label", `Photo of ${r.panel_id}: ${name}${conf}. ${text}`);
+  const dl = el("button", { class: "btn", type: "button" }, "Download this image");
+  dl.addEventListener("click", () => c.toBlob((blob) => {
+    const a = el("a", { href: URL.createObjectURL(blob), download: `suriamind-${r.panel_id}-${r.fault_type}.png` });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }, "image/png"));
+  return el("figure", { class: "annot" }, c, el("figcaption", {}, el("span", {}, text), dl));
+}
+
+/* ---------- testing and evaluation (from scripts/05_evaluate.py) ---------- */
+const pct = (x) => (typeof x === "number" ? (x * 100).toFixed(1) + "%" : "–");
+async function loadEvaluation() {
+  const body = $("evalBody");
+  try {
+    const d = await api("/vision/evaluation");
+    body.replaceChildren(); $("evalWhen").textContent = "";
+    if (!d.available) {
+      body.append(el("div", { class: "panel" }, el("p", { class: "empty", style: "margin:0" },
+        "No test results yet. Run python scripts/05_evaluate.py, then come back to this page.")));
+      return;
+    }
+    $("evalWhen").textContent = "Tested " + whenSent(d.evaluated_at).replace(/^(Today|Yesterday)/, (m) => m.toLowerCase());
+    if (!String(d.method).includes("yolov8")) body.append(el("div", { class: "warnbox" },
+      "These results come from the quick brightness check, not YOLOv8. Train the model, then run python scripts/05_evaluate.py again."));
+    const correct = d.confusion_matrix.reduce((s, row, i) => s + row[i], 0);
+    body.append(el("div", { class: "stats" },
+      el("div", {}, el("div", { class: "sub" }, "Accuracy"), el("div", { class: "v" }, pct(d.accuracy))),
+      el("div", {}, el("div", { class: "sub" }, "Correct"), el("div", { class: "v" }, `${correct} of ${d.images}`)),
+      el("div", {}, el("div", { class: "sub" }, "Test photos"), el("div", { class: "v" }, String(d.images)),
+        el("div", { class: "sub" }, "Validation images not used in training"))));
+    const table = el("table", { class: "tbl" },
+      el("thead", {}, el("tr", {}, el("th", {}, "Class"), el("th", { class: "num" }, "Photos"),
+        el("th", { class: "num" }, "Precision"), el("th", { class: "num" }, "Recall"))),
+      el("tbody", {}, ...d.per_class.map((r) => el("tr", {}, el("td", {}, title(r.class)), el("td", { class: "num" }, String(r.images)),
+        el("td", { class: "num" }, pct(r.precision)), el("td", { class: "num" }, pct(r.recall))))));
+    const cm = el("table", { class: "cm", "aria-label": "Confusion matrix: rows are the real class, columns the model's answer" });
+    cm.append(el("tr", {}, el("th", {}, ""), ...d.labels.map((l) => el("th", { scope: "col" }, title(l)))));
+    d.confusion_matrix.forEach((row, i) => {
+      const total = row.reduce((a, b) => a + b, 0) || 1;
+      cm.append(el("tr", {}, el("th", { class: "row", scope: "row" }, title(d.labels[i])), ...row.map((n, j) => {
+        const share = Math.round((n / total) * 100);
+        const cell = el("td", { class: i === j ? "diag" : "",
+          style: `background:color-mix(in srgb, var(--brand) ${Math.round(share * 0.9)}%, var(--surface-2));color:${share > 55 ? "var(--on-brand)" : "var(--ink)"}` }, String(n));
+        cell.title = `Really ${title(d.labels[i])}, model said ${title(d.labels[j])}: ${n}`;
+        return cell;
+      })));
+    });
+    body.append(el("div", { class: "evalgrid" },
+      el("div", { class: "panel" }, el("h3", { style: "margin:0 0 8px;font-size:15px" }, "Each class"), el("div", { class: "tbl-wrap" }, table),
+        el("p", { class: "sub", style: "margin:10px 0 0" }, "Precision: when the model names this class, how often it is right. Recall: of the photos that really are this class, how many it found.")),
+      el("div", { class: "panel" }, el("h3", { style: "margin:0 0 8px;font-size:15px" }, "Confusion matrix"),
+        el("div", { class: "cm-wrap" }, cm),
+        el("p", { class: "cm-axis" }, "Rows: the real class. Columns: the model's answer. The outlined diagonal is correct."))));
+  } catch (e) { offline(e); body.replaceChildren(el("p", { class: "empty" }, e.message)); }
+}
+
+/* ---------- telegram alerts ---------- */
+function telegramFragment(html) {
+  // Telegram HTML uses only <b> and <i> here; rebuild safely from text nodes and those two tags.
+  const doc = new DOMParser().parseFromString("<div>" + html + "</div>", "text/html");
+  const walk = (node) => {
+    const frag = document.createDocumentFragment();
+    node.childNodes.forEach((c) => {
+      if (c.nodeType === 3) frag.append(c.textContent);
+      else if (c.nodeType === 1 && ["B", "I"].includes(c.tagName)) { const n = document.createElement(c.tagName.toLowerCase()); n.append(walk(c)); frag.append(n); }
+      else if (c.nodeType === 1) frag.append(walk(c));
+    });
+    return frag;
+  };
+  return walk(doc.body.firstChild);
+}
+function showBubble(html) {
+  const b = $("bubble"); b.replaceChildren(telegramFragment(html), el("span", { class: "stamp" }, fmtTime(new Date())));
+}
+async function loadPreview() {
+  $("sendStatus").textContent = "";
+  try {
+    const d = await api("/alerts/preview/" + selectedKind);
+    showBubble(d.message); $("sendBtn").disabled = false;
+  } catch (e) {
+    offline(e);
+    $("bubble").replaceChildren(el("span", { class: "sub" }, e.message));
+    $("sendBtn").disabled = true;
+  }
+}
+const ALERT_NAMES = { test: "Connection test", morning: "Morning forecast", decision: "Energy decision",
+  anomaly: "Low output", daily_report: "Daily report", panel_fault: "Panel fault" };
+function whenSent(iso) {
+  const d = new Date(iso), today = new Date(), y = new Date(); y.setDate(today.getDate() - 1);
+  const same = (a, b) => a.toDateString() === b.toDateString();
+  const day = same(d, today) ? "Today" : same(d, y) ? "Yesterday" : d.toLocaleDateString("en-MY", { day: "numeric", month: "short" });
+  return `${day}, ${fmtTime(d)}`;
+}
+async function loadAlerts() {
+  try {
+    const [d, auto] = await Promise.all([api("/alerts"), api("/alerts/auto")]);
+    $("tgSetup").hidden = d.telegram_enabled;
+    const box = $("tgHistory"); box.replaceChildren();
+    if (!d.history.length) box.append(el("li", { class: "empty" }, "Nothing sent yet."));
+    d.history.forEach((h) => {
+      const automatic = h.message.endsWith(" (automatic)");
+      const [kind, status] = h.message.replace(" (automatic)", "").split(": ");
+      const result = status === "delivered" ? "delivered" : status === "not configured" ? "not sent, Telegram not set up" : "not delivered";
+      box.append(el("li", {}, el("time", {}, fmtTime(new Date(h.timestamp))),
+        el("span", {}, `${ALERT_NAMES[kind] || title(kind)}${automatic ? ", sent automatically" : ""}: ${result}`)));
+    });
+    renderAuto(auto);
+  } catch (e) { offline(e); }
+}
+function renderAuto(a) {
+  const on = a.enabled && a.telegram_enabled;
+  $("autoPill").className = "pill " + (on ? "normal" : a.enabled ? "warning" : "off");
+  $("autoPill").textContent = on ? "On" : a.enabled ? "Waiting for Telegram" : "Off";
+  $("autoNote").textContent = on
+    ? `SuriaMind sends these to your Telegram by itself while the server is running, and makes a new energy decision every ${a.decision_every_minutes} minutes. You don't need to press anything.`
+    : a.enabled
+      ? `These start by themselves once Telegram is connected (steps above). Energy decisions are already being made every ${a.decision_every_minutes} minutes.`
+      : "Automatic alerts are off. Set AUTO_ALERTS=true in .env and restart the server.";
+  const list = $("autoList"); list.replaceChildren();
+  a.rules.forEach((r) => list.append(el("li", {},
+    el("b", {}, r.title), el("span", { class: "when" }, r.when),
+    el("span", { class: "last" + (r.last_sent ? " done" : "") }, r.last_sent ? "Last sent " + whenSent(r.last_sent).replace(/^(Today|Yesterday)/, (m) => m.toLowerCase()) : "Not sent yet"))));
+}
+document.querySelectorAll(".kind").forEach((k) => k.addEventListener("click", () => {
+  document.querySelectorAll(".kind").forEach((o) => o.setAttribute("aria-pressed", o === k));
+  selectedKind = k.dataset.kind; loadPreview();
+}));
+$("sendBtn").addEventListener("click", async () => {
+  const b = $("sendBtn"); busy(b, true);
+  try {
+    const d = await api("/alerts/send/" + selectedKind, { method: "POST" });
+    showBubble(d.message);
+    const msg = d.delivered ? "Sent. Check your phone." : d.telegram_enabled ? "Telegram did not accept the message. Check the token and chat Id, and press Start in your bot." : "Not sent: Telegram isn't set up yet. Follow the steps above.";
+    $("sendStatus").textContent = msg; toast(msg, !d.delivered);
+    loadAlerts();
+  } catch (e) { offline(e); $("sendStatus").textContent = e.message; toast(e.message, true); }
+  busy(b, false);
+});
+
+/* ---------- settings ---------- */
+function say(id, text, ok) { const m = $(id); m.textContent = text; m.className = "msg " + (ok ? "ok" : "bad"); }
+async function loadMe() {
+  try {
+    const me = await api("/auth/me");
+    $("whoName").textContent = me.display_name; $("whoUser").textContent = "@" + me.username;
+    $("signOut").setAttribute("aria-label", `Sign out ${me.display_name}`);
+    $("setUser").textContent = me.username;
+    if (document.activeElement !== $("nameInput")) $("nameInput").value = me.display_name;
+    $("rcStatus").textContent = me.has_recovery_code
+      ? "You have a recovery code. If you forget your password, use it on the sign-in page. Lost it? Make a new one here."
+      : "You don't have a recovery code yet. Make one now, so you can reset your password if you forget it.";
+  } catch (e) { offline(e); }
+}
+$("nameForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const b = e.target.querySelector("button"); busy(b, true);
+  try {
+    const me = await jsonPost("/auth/me", { display_name: $("nameInput").value }, "PATCH");
+    $("nameInput").value = me.display_name;
+    say("nameMsg", "Saved.", true);
+    loadMe(); loadState();
+  } catch (err) { offline(err); say("nameMsg", err.message, false); }
+  busy(b, false);
+});
+$("pwForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!$("pwCur").value || !$("pwNew").value) { say("pwMsg", "Fill in your current and new password.", false); return; }
+  if ($("pwNew").value !== $("pwNew2").value) { say("pwMsg", "The two new passwords don’t match.", false); $("pwNew2").focus(); return; }
+  const b = e.target.querySelector("button"); busy(b, true);
+  try {
+    await jsonPost("/auth/password", { current_password: $("pwCur").value, new_password: $("pwNew").value });
+    e.target.reset();
+    say("pwMsg", "Password changed. Other devices are signed out.", true);
+  } catch (err) { offline(err); say("pwMsg", err.message, false); }
+  busy(b, false);
+});
+$("rcForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!$("rcPw").value) { say("rcMsg", "Enter your password first.", false); return; }
+  const b = e.target.querySelector("button"); busy(b, true);
+  try {
+    const d = await jsonPost("/auth/recovery-code", { password: $("rcPw").value });
+    e.target.reset();
+    $("rcCode").textContent = d.recovery_code; $("rcOut").hidden = false;
+    say("rcMsg", "", true);
+    loadMe();
+  } catch (err) { offline(err); say("rcMsg", err.message, false); }
+  busy(b, false);
+});
+$("rcCopy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("rcCode").textContent); $("rcCopy").textContent = "Copied"; }
+  catch (_) {
+    const range = document.createRange(); range.selectNodeContents($("rcCode"));
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    $("rcCopy").textContent = "Selected: press Ctrl+C";
+  }
+  setTimeout(() => { $("rcCopy").textContent = "Copy code"; }, 2500);
+});
+
+/* ---------- health + boot ---------- */
+async function loadHealth() {
+  try {
+    health = await api("/health");
+    $("tgChip").classList.toggle("on", health.telegram_enabled);
+    $("tgChipText").textContent = health.telegram_enabled ? "Telegram connected" : "Telegram not set up";
+    $("setTg").textContent = health.telegram_enabled ? "Connected" : "Not set up";
+  } catch (e) { offline(e); $("tgChipText").textContent = "Server offline"; }
+}
+async function signOut() {
+  try { await fetch("/auth/logout", { method: "POST", credentials: "same-origin" }); } catch (_) {}
+  location.replace("/login");
+}
+$("signOut").addEventListener("click", signOut);
+$("signOut2").addEventListener("click", signOut);
+function boot() { loadMe(); loadHealth(); loadState(); loadForecast24(); drawArc(); }
+$("retryBtn").addEventListener("click", boot);
+let resizeTimer;
+addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    drawArc();
+    for (const [id, c] of Object.entries(chartData)) if ($(id).offsetParent) bars(id, c.rows, c);
+  }, 150);
+});
+new MutationObserver(() => { if (!$("view-today").hidden) drawArc(); })
+  .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+boot();
+setInterval(() => { loadState(); drawArc(); if (!$("view-alerts").hidden) loadAlerts(); }, 60000);
+setInterval(loadForecast24, 15 * 60000);
+const start = tabs.find((t) => t.id === "tab-" + location.hash.slice(1));
+if (start) selectTab(start);
+</script>
+</body>
+</html>

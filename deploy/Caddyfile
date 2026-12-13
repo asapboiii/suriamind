@@ -1,0 +1,20 @@
+# Caddy: gives SuriaMind a real HTTPS address and passes requests to it.
+# Install (see docs/DEPLOYMENT_GUIDE.md, Step B10):
+#   sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
+#   sudo nano /etc/caddy/Caddyfile        # put your own address on the first line
+#   sudo systemctl reload caddy
+# Caddy gets and renews the HTTPS certificate by itself (ports 80 and 443 must be open).
+
+your-name.duckdns.org {
+	encode gzip
+	request_body {
+		max_size 12MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "same-origin"
+	}
+	reverse_proxy 127.0.0.1:8000
+}

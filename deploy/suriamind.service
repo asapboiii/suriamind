@@ -1,0 +1,26 @@
+# systemd service: keeps SuriaMind running on a Linux server, and restarts it after a
+# crash or a reboot. Install (see docs/DEPLOYMENT_GUIDE.md, Step B9):
+#   sudo cp deploy/suriamind.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now suriamind
+# Paths assume user "ubuntu" and the project in /home/ubuntu/suriamind. Change them if not.
+
+[Unit]
+Description=SuriaMind solar energy management
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/suriamind
+# The 7 AM forecast and 8 PM report use this clock, whatever the server's own time zone.
+Environment=TZ=Asia/Kuala_Lumpur
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/ubuntu/suriamind/.venv/bin/python scripts/07_run_api.py --production
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

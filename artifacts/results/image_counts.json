@@ -1,0 +1,18 @@
+{
+  "bird_droppings": {
+    "train": 153,
+    "val": 38
+  },
+  "clean": {
+    "train": 155,
+    "val": 38
+  },
+  "dust": {
+    "train": 152,
+    "val": 38
+  },
+  "physical_damage": {
+    "train": 56,
+    "val": 13
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "forecasting": {
+    "mae_kw": 0.23306949148551462,
+    "rmse_kw": 0.4093111493742798,
+    "test_rows": 160,
+    "baseline_naive_24h_mae_kw": 0.2535650224953714,
+    "train_rows": 636
+  },
+  "anomaly_detection": {
+    "precision": 0.6666666666666666,
+    "recall": 0.6666666666666666,
+    "f1": 0.6666666666666666,
+    "rows": 75,
+    "faults": 3,
+    "note": "faults injected into test split (40-80% output loss)"
+  },
+  "vision": {
+    "accuracy": 0.8976377952755905,
+    "labels": [
+      "bird_droppings",
+      "clean",
+      "dust",
+      "physical_damage"
+    ],
+    "confusion_matrix": [
+      [
+        31,
+        0,
+        7,
+        0
+      ],
+      [
+        1,
+        36,
+        1,
+        0
+      ],
+      [
+        1,
+        2,
+        35,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        12
+      ]
+    ],
+    "images": 127,
+    "method": "yolov8"
+  },
+  "scenarios": {
+    "passed": 7,
+    "total": 7,
+    "rows": [
+      {
+        "name": "Battery nearly empty",
+        "battery_pct": 12,
+        "forecast_kwh": 20,
+        "grid_price": 0.45,
+        "current_kw": 3.0,
+        "expected": "store",
+        "actual": "store",
+        "reason": "Battery low at 12%",
+        "passed": true
+      },
+      {
+        "name": "Battery full, high tariff",
+        "battery_pct": 95,
+        "forecast_kwh": 18,
+        "grid_price": 0.5,
+        "current_kw": 4.0,
+        "expected": "sell",
+        "actual": "sell",
+        "reason": "Battery full and grid price high (RM 0.50/kWh)",
+        "passed": true
+      },
+      {
+        "name": "Battery full, low tariff",
+        "battery_pct": 95,
+        "forecast_kwh": 18,
+        "grid_price": 0.2,
+        "current_kw": 4.0,
+        "expected": "use",
+        "actual": "use",
+        "reason": "Using solar directly",
+        "passed": true
+      },
+      {
+        "name": "Cloudy day ahead, half-full battery",
+        "battery_pct": 45,
+        "forecast_kwh": 5,
+        "grid_price": 0.38,
+        "current_kw": 1.0,
+        "expected": "store",
+        "actual": "store",
+        "reason": "Low generation forecast (5.0 kWh)",
+        "passed": true
+      },
+      {
+        "name": "Sunny, healthy battery",
+        "battery_pct": 70,
+        "forecast_kwh": 22,
+        "grid_price": 0.38,
+        "current_kw": 4.2,
+        "expected": "use",
+        "actual": "use",
+        "reason": "Using solar directly",
+        "passed": true
+      },
+      {
+        "name": "Night, no generation, low-ish battery",
+        "battery_pct": 40,
+        "forecast_kwh": 15,
+        "grid_price": 0.38,
+        "current_kw": 0.0,
+        "expected": "store",
+        "actual": "store",
+        "reason": "Default: store surplus",
+        "passed": true
+      },
+      {
+        "name": "Night, no generation, charged battery",
+        "battery_pct": 75,
+        "forecast_kwh": 15,
+        "grid_price": 0.38,
+        "current_kw": 0.0,
+        "expected": "use",
+        "actual": "use",
+        "reason": "Using stored battery energy",
+        "passed": true
+      }
+    ]
+  }
+}

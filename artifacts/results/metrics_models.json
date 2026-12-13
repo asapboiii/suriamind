@@ -1,0 +1,17 @@
+{
+  "forecasting": {
+    "mae_kw": 0.23306949148551462,
+    "rmse_kw": 0.4093111493742798,
+    "test_rows": 160,
+    "baseline_naive_24h_mae_kw": 0.2535650224953714,
+    "train_rows": 636
+  },
+  "anomaly_detection": {
+    "precision": 0.6666666666666666,
+    "recall": 0.6666666666666666,
+    "f1": 0.6666666666666666,
+    "rows": 75,
+    "faults": 3,
+    "note": "faults injected into test split (40-80% output loss)"
+  }
+}
